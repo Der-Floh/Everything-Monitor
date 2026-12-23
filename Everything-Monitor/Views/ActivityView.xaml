@@ -1,0 +1,130 @@
+<UserControl x:Class="EverythingMonitor.Views.ActivityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:controls="clr-namespace:EverythingMonitor.Controls"
+             xmlns:viewModels="clr-namespace:EverythingMonitor.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewModels:ActivityViewModel}">
+    <UserControl.Resources>
+        <sys:String x:Key="ActivityColumns">* 270 110 110 110</sys:String>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource ScrollArea}">
+        <StackPanel Margin="32,24">
+            <controls:PageHeader Title="Activity" Description="Every changed file makes Everything update its index. These folders cause most of that work.">
+                <Button Command="{Binding PauseCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource GlyphButton}">
+                            <Setter Property="Content" Value="Pause" />
+                            <Setter Property="Tag" Value="&#xE769;" />
+                            <Setter Property="ToolTip" Value="Leave the page as it is" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsJournalDisabled}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                    <Setter Property="Content" Value="Continue" />
+                                    <Setter Property="Tag" Value="&#xE768;" />
+                                    <Setter Property="ToolTip" Value="Show new changes again" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </controls:PageHeader>
+
+            <Border Style="{StaticResource Card}" Visibility="{Binding IsJournalDisabled, Converter={StaticResource VisibleIfTrue}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Everything's options" Tag="&#xE8A7;" Command="{Binding OpenOptionsCommand}" Style="{StaticResource GlyphButton}" Margin="16,0,0,0" />
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE946;" Margin="0,0,12,0" />
+                    <TextBlock Style="{StaticResource Label}" Text="Everything's index journal is turned off, so there's no record of what changes. You can turn it on in Everything's options." TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
+
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsJournalDisabled}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <DockPanel Height="192" Margin="0,0,0,12">
+                    <Border DockPanel.Dock="Right" Style="{StaticResource Card}" Width="300" Margin="12,0,0,0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Heading}" Text="Index journal" Margin="0,0,0,8" />
+                            <DockPanel Style="{StaticResource DetailRow}">
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}" Text="{Binding StoredText}" />
+                                <TextBlock Style="{StaticResource Label}" Text="Changes stored" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource DetailRow}">
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}" Text="{Binding ReachesBackText}" />
+                                <TextBlock Style="{StaticResource Label}" Text="Reaches back to" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource DetailRow}">
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}" Text="{Binding SizeText}" />
+                                <TextBlock Style="{StaticResource Label}" Text="Size" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="Everything keeps the newest changes and drops older ones once the journal is full." Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Heading}" Text="Index updates per minute" Margin="0,0,0,8" />
+                            <controls:UpdatesChart Updates="{Binding Updates}" LastMinute="{Binding LastMinute}" AutomationProperties.Name="Index updates of the last 30 minutes" />
+                        </DockPanel>
+                    </Border>
+                </DockPanel>
+
+                <Border Style="{StaticResource Card}" Padding="4">
+                    <StackPanel>
+                        <controls:TableRow Style="{StaticResource TableHeader}" Columns="{StaticResource ActivityColumns}">
+                            <TextBlock Style="{StaticResource HeaderCell}" Text="Folder" />
+                            <TextBlock Style="{StaticResource HeaderCell}" Text="Share of the changes" />
+                            <TextBlock Style="{StaticResource NumberHeaderCell}" Text="Created" />
+                            <TextBlock Style="{StaticResource NumberHeaderCell}" Text="Modified" ToolTip="Including renamed and moved files and folders" />
+                            <TextBlock Style="{StaticResource NumberHeaderCell}" Text="Deleted" />
+                        </controls:TableRow>
+                        <Rectangle Style="{StaticResource Divider}" />
+                        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type viewModels:ActivityRow}">
+                                    <controls:TableRow Style="{StaticResource TableRow}" Columns="{StaticResource ActivityColumns}">
+                                        <DockPanel Margin="12,0" ToolTip="{Binding FullPath}">
+                                            <TextBlock Margin="0,0,10,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource AccentGlyph}">
+                                                        <Setter Property="Text" Value="&#xE8B7;" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsOthers}" Value="True">
+                                                                <Setter Property="Text" Value="&#xE712;" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <controls:PathText ParentPath="{Binding ParentPath}" Folder="{Binding Folder}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="12,0">
+                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Label}" Text="{Binding ShareText}" Width="60" TextAlignment="Right" />
+                                            <controls:ShareBar Style="{StaticResource ShareBar}" Share="{Binding BarLength}" />
+                                        </DockPanel>
+                                        <TextBlock Style="{StaticResource NumberCell}" Text="{Binding CreatedText}" />
+                                        <TextBlock Style="{StaticResource NumberCell}" Text="{Binding ModifiedText}" />
+                                        <TextBlock Style="{StaticResource NumberCell}" Text="{Binding DeletedText}" />
+                                    </controls:TableRow>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Caption}" Text="Nothing has changed in the last 30 minutes." Margin="12" Visibility="{Binding HasNoChanges, Converter={StaticResource VisibleIfTrue}}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

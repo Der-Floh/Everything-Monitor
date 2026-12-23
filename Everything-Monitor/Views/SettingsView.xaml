@@ -1,0 +1,57 @@
+<UserControl x:Class="EverythingMonitor.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:controls="clr-namespace:EverythingMonitor.Controls"
+             xmlns:viewModels="clr-namespace:EverythingMonitor.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewModels:SettingsViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="SettingList" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Width" Value="290" />
+            <Setter Property="DisplayMemberPath" Value="Text" />
+            <Setter Property="SelectedValuePath" Value="Value" />
+            <EventSetter Event="PreviewMouseWheel" Handler="SettingList_PreviewMouseWheel" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource ScrollArea}">
+        <StackPanel Margin="32,24">
+            <controls:PageHeader Title="Settings" />
+
+            <TextBlock Style="{StaticResource Heading}" Text="Everything" Margin="0,0,0,8" />
+            <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE703;" Title="Instance" Description="Which Everything to watch, if you run more than one">
+                <ComboBox Style="{StaticResource SettingList}" ItemsSource="{Binding Instances}" SelectedValue="{Binding Instance}" AutomationProperties.Name="Instance" />
+            </controls:SettingCard>
+            <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xECE4;" Title="Ask before excluding" Description="Shows the selected folders once more before Everything drops them">
+                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AsksBeforeExcluding}" AutomationProperties.Name="Ask before excluding" />
+            </controls:SettingCard>
+
+            <TextBlock Style="{StaticResource Heading}" Text="Refreshing" Margin="0,24,0,8" />
+            <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE9D9;" Title="Live values" Description="Memory, CPU, item count and activity. Reading them costs next to nothing.">
+                <ComboBox Style="{StaticResource SettingList}" ItemsSource="{Binding LiveIntervals}" SelectedValue="{Binding LiveInterval}" AutomationProperties.Name="Live values" />
+            </controls:SettingCard>
+            <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE8B7;" Title="Folders and file types" Description="Counting them keeps Everything busy for a second or two">
+                <ComboBox Style="{StaticResource SettingList}" ItemsSource="{Binding IndexIntervals}" SelectedValue="{Binding IndexInterval}" AutomationProperties.Name="Folders and file types" />
+            </controls:SettingCard>
+            <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE8FD;" Title="Smallest folder to list" Description="Smaller ones are added up in one line, which keeps the lists short and quick">
+                <ComboBox Style="{StaticResource SettingList}" ItemsSource="{Binding SmallestFolders}" SelectedValue="{Binding SmallestFolder}" AutomationProperties.Name="Smallest folder to list" />
+            </controls:SettingCard>
+
+            <TextBlock Style="{StaticResource Heading}" Text="Appearance" Margin="0,24,0,8" />
+            <controls:SettingCard x:Name="ScaleCard" Style="{StaticResource SettingCard}" Glyph="&#xE8E9;" Title="UI size" Description="Make text and controls bigger or smaller">
+                <ComboBox Style="{StaticResource SettingList}" ItemsSource="{Binding Scales}" SelectedValue="{Binding ScalePercent}" SelectionChanged="ScaleList_SelectionChanged" AutomationProperties.Name="UI size" />
+            </controls:SettingCard>
+
+            <TextBlock Style="{StaticResource Heading}" Text="About" Margin="0,24,0,8" />
+            <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE946;" Title="{Binding VersionText}" Description="An independent project, not affiliated with voidtools">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Licenses" Command="{Binding ShowLicensesCommand}" />
+                    <Button Content="GitHub" Tag="&#xE8A7;" Command="{Binding OpenProjectCommand}" Style="{StaticResource GlyphButton}" Margin="8,0,0,0" />
+                </StackPanel>
+            </controls:SettingCard>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

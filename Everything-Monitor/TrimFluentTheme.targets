@@ -1,0 +1,61 @@
+<Project>
+
+  <!--
+    PresentationFramework.Fluent contains the whole theme four times. The app uses one copy and the three palettes, so
+    everything else is removed before Costura compresses the library, which makes the exe about 230 KB smaller.
+  -->
+  <PropertyGroup>
+    <UsedFluentResources>themes/fluent.baml;resources/theme/light.baml;resources/theme/dark.baml;resources/theme/hc.baml</UsedFluentResources>
+  </PropertyGroup>
+
+  <UsingTask TaskName="KeepOnlyResources" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Library ParameterType="System.String" Required="true" />
+      <Names ParameterType="System.String[]" Required="true" />
+      <Output ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Resources" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+          var bytes = File.ReadAllBytes(Library);
+
+          var start = 0;
+          while (BitConverter.ToInt32(bytes, start) != ResourceManager.MagicNumber)
+              start++;
+          var length = BitConverter.ToInt32(bytes, start - sizeof(int));
+
+          var kept = new MemoryStream();
+          using (var reader = new ResourceReader(new MemoryStream(bytes, start, length)))
+          using (var writer = new ResourceWriter(kept))
+          {
+              foreach (var name in Names)
+              {
+                  reader.GetResourceData(name, out var type, out var data);
+                  writer.AddResourceData(name, type, data);
+              }
+          }
+
+          Array.Clear(bytes, start, length);
+          kept.ToArray().CopyTo(bytes, start);
+          File.WriteAllBytes(Output, bytes);
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="TrimFluentTheme" BeforeTargets="FodyTarget" Condition="'$(DisableFody)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <FluentLibrary Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)%(Extension)' == 'PresentationFramework.Fluent.dll'" />
+      <TrimmedFluentLibrary Include="$(IntermediateOutputPath)trimmed\PresentationFramework.Fluent.dll" />
+    </ItemGroup>
+    <MakeDir Directories="$(IntermediateOutputPath)trimmed" />
+    <KeepOnlyResources Library="@(FluentLibrary)" Names="$(UsedFluentResources)" Output="%(TrimmedFluentLibrary.FullPath)" />
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(FluentLibrary)" />
+      <ReferenceCopyLocalPaths Include="%(TrimmedFluentLibrary.FullPath)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

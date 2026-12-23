@@ -1,0 +1,25 @@
+<Project>
+
+  <PropertyGroup>
+    <EverythingSdkVersion>3.0.1.12</EverythingSdkVersion>
+    <EverythingSdkSha256>d35ed05f339d82b9e7add43fda82efc497ee5b09818b8fe0152fd90737b614fc</EverythingSdkSha256>
+    <EverythingSdkUrl>https://www.voidtools.com/Everything-SDK-$(EverythingSdkVersion).zip</EverythingSdkUrl>
+    <EverythingSdkDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'everything-sdk', '$(EverythingSdkVersion)'))</EverythingSdkDir>
+    <EverythingSdkZip>$(EverythingSdkDir)sdk.zip</EverythingSdkZip>
+    <EverythingSdkLibrary>$(EverythingSdkDir)unzipped\dll\Everything3_x64.dll</EverythingSdkLibrary>
+  </PropertyGroup>
+
+  <Target Name="FetchEverythingSdk" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true' and !Exists('$(EverythingSdkLibrary)')">
+    <DownloadFile SourceUrl="$(EverythingSdkUrl)" DestinationFolder="$(EverythingSdkDir)" DestinationFileName="sdk.zip" Retries="2" RetryDelayMilliseconds="2000" />
+    <VerifyFileHash File="$(EverythingSdkZip)" Algorithm="SHA256" Hash="$(EverythingSdkSha256)" />
+    <Unzip SourceFiles="$(EverythingSdkZip)" DestinationFolder="$(EverythingSdkDir)unzipped" />
+  </Target>
+
+  <!-- Costura only compresses the native library if it comes in as a file that would be copied next to the exe. -->
+  <Target Name="EmbedEverythingSdk" BeforeTargets="FodyTarget" DependsOnTargets="FetchEverythingSdk" Condition="'$(DisableFody)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Include="$(EverythingSdkLibrary)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
