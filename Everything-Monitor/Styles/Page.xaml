@@ -1,0 +1,117 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:EverythingMonitor.Controls">
+
+    <Style TargetType="controls:PageHeader">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:PageHeader">
+                    <DockPanel>
+                        <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Top" Margin="16,2,0,0" />
+                        <StackPanel>
+                            <TextBlock Text="{TemplateBinding Title}" FontSize="28" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Style="{StaticResource SecondaryLabel}" Text="{TemplateBinding Description}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SettingCard" TargetType="controls:SettingCard">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:SettingCard">
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel MinHeight="38">
+                            <TextBlock Style="{StaticResource Glyph}" Text="{TemplateBinding Glyph}" FontSize="20" Margin="0,0,16,0" />
+                            <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Label}" Text="{TemplateBinding Title}" />
+                                <TextBlock Style="{StaticResource Caption}" Text="{TemplateBinding Description}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:PathText">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:PathText">
+                    <DockPanel HorizontalAlignment="Left">
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Label}" Text="{TemplateBinding Folder}" />
+                        <TextBlock Style="{StaticResource SecondaryLabel}" Text="{TemplateBinding ParentPath}" />
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:Chart">
+        <Setter Property="Fill" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+        <Setter Property="SecondFill" Value="{DynamicResource LightAccentBrush}" />
+        <Setter Property="GridBrush" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
+        <Setter Property="LabelBrush" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Setter Property="HintBackground" Value="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}" />
+        <Setter Property="HintForeground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <Style TargetType="controls:Treemap">
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultCollectionFocusVisualStyle}" />
+        <Setter Property="Fill" Value="{DynamicResource TileBrush}" />
+        <Setter Property="Outline" Value="{DynamicResource OutlineBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TileTextBrush}" />
+        <Setter Property="Highlight" Value="{DynamicResource SuggestedTileBrush}" />
+        <Setter Property="HighlightForeground" Value="{DynamicResource SuggestedTileTextBrush}" />
+        <Setter Property="TickBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+        <Setter Property="TickForeground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="GlyphFont" Value="{DynamicResource SymbolThemeFontFamily}" />
+    </Style>
+
+    <Style x:Key="Tile" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="Padding" Value="16,12" />
+    </Style>
+
+    <Style x:Key="NavigationItem" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultCollectionFocusVisualStyle}" />
+        <Setter Property="GroupName" Value="Pages" />
+        <Setter Property="ToolTipService.Placement" Value="Right" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Plate" Height="36" Margin="4,2" Background="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}">
+                        <Grid>
+                            <Rectangle x:Name="Pill" Width="3" Height="16" HorizontalAlignment="Left" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Hidden" />
+                            <StackPanel Orientation="Horizontal" Margin="12,0,0,0">
+                                <TextBlock Style="{StaticResource Glyph}" Text="{TemplateBinding Tag}" />
+                                <ContentPresenter VerticalAlignment="Center" Margin="16,0,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Plate" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Plate" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

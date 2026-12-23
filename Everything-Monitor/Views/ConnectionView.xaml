@@ -1,0 +1,38 @@
+<UserControl x:Class="EverythingMonitor.Views.ConnectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:EverythingMonitor.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewModels:ConnectionViewModel}">
+    <StackPanel MaxWidth="440" Margin="32" VerticalAlignment="Center">
+        <Path Style="{StaticResource ProgressRing}" Width="32" Height="32" StrokeThickness="3" HorizontalAlignment="Center" Margin="0,0,0,16" Visibility="{Binding IsWaiting, Converter={StaticResource VisibleIfTrue}}" />
+        <TextBlock Text="&#xE721;" FontSize="44" HorizontalAlignment="Center" Margin="0,0,0,14">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource AccentGlyph}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsWaiting}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <TextBlock Style="{StaticResource Title}" Text="{Binding Title}" TextAlignment="Center" />
+        <TextBlock Style="{StaticResource SecondaryLabel}" Text="{Binding Text}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsWaiting}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <Button Content="{Binding ActionText}" Command="{Binding ActionCommand}" Style="{StaticResource AccentButtonStyle}" />
+            <Button Content="Try again" Command="{Binding TryAgainCommand}" Margin="8,0,0,0" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

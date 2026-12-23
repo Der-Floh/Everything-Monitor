@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EverythingMonitor</RootNamespace>
+    <ApplicationIcon>Resources\Everything-Monitor.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- By default Fody only runs after compiling, so a build without changes copies the embedded libraries next to the exe. -->
+    <FodyAfterTargets>AfterCompile</FodyAfterTargets>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>Everything Monitor</Product>
+    <AssemblyTitle>Everything Monitor</AssemblyTitle>
+    <Description>Shows what Everything costs your PC and which folders you could leave out of its index.</Description>
+    <Copyright>Copyright © 2026 Der_Floh</Copyright>
+    <Version>0.0.0</Version>
+    <NeutralLanguage>en</NeutralLanguage>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\LICENSE.txt" LogicalName="EverythingMonitor.LICENSE.txt" Visible="false" />
+    <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.txt" LogicalName="EverythingMonitor.THIRD-PARTY-NOTICES.txt" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Costura.Fody" Version="6.2.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="PolySharp" Version="1.17.1">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="PresentationFramework.Fluent" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+  <Import Project="TrimFluentTheme.targets" />
+  <Import Project="EverythingSdk.targets" />
+
+</Project>
